@@ -1,0 +1,77 @@
+name: Agent_Flow
+description: YAML Flow to automatically approve LOANS
+entry_point: InputUser
+
+steps:
+- id: 1
+  name: VerifyFiles
+  function: VerifyFiles
+  type: VerifyFiles
+  included: true
+  output_var: VerificationText
+  next_true: 2
+  next_default: 6
+  conditions:
+    - if: VerificationText == "OK"
+      next: 2
+
+- id: 2
+  name: VerifyCIP
+  function: VerifyCIP
+  type: VerifyID
+  included: true
+  output_var: VerifiedCIP
+  next_true: 3
+  next_default: 6
+  conditions:
+    - if: VerifiedCIP == "OK"
+      next: 3
+
+- id: 3
+  name: VerifyAML
+  function: VerifyAML
+  type: VerifyAML
+  included: true
+  output_var: VerifiedAML
+  next_true: 4
+  next_default: 6
+  conditions:
+    - if: VerifiedAML == "OK"
+      next: 4
+
+- id: 4
+  name: CreditCheck
+  function: CreditCheck
+  type: CreditCheck
+  included: true
+  output_var: CreditCheck
+  next_true: 5
+  next_default: 6
+  conditions:
+    - if: CreditCheck == "OK"
+      next: 5
+
+- id: 5
+  name: FairLendingCheck
+  function: FairLendingCheck
+  type: FairLendingCheck
+  included: true
+  output_var: FairLendingCheck
+  next_true: 6
+  next_default: 6
+  conditions:
+    - if: FairLendingCheck == "OK"
+      next: 6
+
+- id: 6
+  name: End
+  function: End
+  type: EnviarPrompt
+  included: true
+  output_var: Message
+  next_true: 0
+  next_default: 0
+  conditions:
+    - if: Message == "FIN"
+      next: 0
+      
